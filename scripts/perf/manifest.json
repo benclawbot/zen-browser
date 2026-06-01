@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "description": "Zen-critical browser workflows and metric thresholds for performance diagnostics.",
+  "workflows": [
+    {
+      "id": "startup",
+      "name": "Cold startup",
+      "description": "Launch Zen from a cold profile until the first browser window is interactive."
+    },
+    {
+      "id": "memory_idle",
+      "name": "Idle memory",
+      "description": "Measure private memory after the browser has been idle with a representative tab set."
+    },
+    {
+      "id": "tabs_switch",
+      "name": "Tab switch",
+      "description": "Switch between loaded normal, pinned, and essential tabs."
+    },
+    {
+      "id": "workspaces_switch",
+      "name": "Workspace switch",
+      "description": "Switch between Zen spaces while preserving selected tabs and containers."
+    },
+    {
+      "id": "split_view",
+      "name": "Split view open/close",
+      "description": "Create and close a split-view group from existing tabs."
+    },
+    {
+      "id": "glance",
+      "name": "Glance open/close",
+      "description": "Open and close a Glance preview without promoting it to a normal tab."
+    },
+    {
+      "id": "media_idle",
+      "name": "Media playback idle",
+      "description": "Measure CPU use after media playback enters a stable idle state."
+    },
+    {
+      "id": "session_restore",
+      "name": "Session restore",
+      "description": "Restore a multi-window session with spaces, split view, pinned tabs, and essentials."
+    }
+  ],
+  "metrics": [
+    {
+      "name": "startup.cold_ms",
+      "workflow": "startup",
+      "unit": "ms",
+      "direction": "lower",
+      "warnRegressionPercent": 10,
+      "failRegressionPercent": 20
+    },
+    {
+      "name": "memory.idle_private_mb",
+      "workflow": "memory_idle",
+      "unit": "MB",
+      "direction": "lower",
+      "warnRegressionPercent": 12,
+      "failRegressionPercent": 25
+    },
+    {
+      "name": "tabs.switch_ms",
+      "workflow": "tabs_switch",
+      "unit": "ms",
+      "direction": "lower",
+      "warnRegressionPercent": 10,
+      "failRegressionPercent": 20
+    },
+    {
+      "name": "workspaces.switch_ms",
+      "workflow": "workspaces_switch",
+      "unit": "ms",
+      "direction": "lower",
+      "warnRegressionPercent": 10,
+      "failRegressionPercent": 20
+    },
+    {
+      "name": "split_view.open_close_ms",
+      "workflow": "split_view",
+      "unit": "ms",
+      "direction": "lower",
+      "warnRegressionPercent": 12,
+      "failRegressionPercent": 25
+    },
+    {
+      "name": "glance.open_close_ms",
+      "workflow": "glance",
+      "unit": "ms",
+      "direction": "lower",
+      "warnRegressionPercent": 12,
+      "failRegressionPercent": 25
+    },
+    {
+      "name": "media.idle_cpu_percent",
+      "workflow": "media_idle",
+      "unit": "%",
+      "direction": "lower",
+      "warnRegressionPercent": 15,
+      "failRegressionPercent": 30
+    },
+    {
+      "name": "session_restore.restore_ms",
+      "workflow": "session_restore",
+      "unit": "ms",
+      "direction": "lower",
+      "warnRegressionPercent": 10,
+      "failRegressionPercent": 20
+    }
+  ],
+  "resultSchema": {
+    "runId": "string identifying this benchmark run",
+    "platform": "operating system or CI runner label",
+    "commit": "git commit under test",
+    "metrics": [
+      {
+        "name": "metric name from this manifest, or an experimental metric name",
+        "value": "numeric measured value",
+        "unit": "display unit",
+        "baseline": "optional numeric baseline",
+        "thresholdPercent": "optional shorthand for warnRegressionPercent"
+      }
+    ]
+  }
+}

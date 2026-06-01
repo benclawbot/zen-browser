@@ -1,0 +1,11 @@
+diff --git a/moz.build b/moz.build
+index 0d9582a5fb31455c0f3b4fb26ee2357ddb1903c2..a941e06156722fbcff5f4ee8e493a3559d66597a 100644
+--- a/moz.build
++++ b/moz.build
+@@ -175,6 +175,8 @@ DIRS += [
+     "third_party/python",
+ ]
+ 
++DIRS += ["zen/tests"]
++
+ if not CONFIG["JS_STANDALONE"]:

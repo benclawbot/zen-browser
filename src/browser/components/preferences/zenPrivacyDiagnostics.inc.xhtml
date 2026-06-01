@@ -1,0 +1,37 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+<html:template id="template-paneZenPrivacyDiagnostics">
+<hbox id="ZenPrivacyDiagnosticsCategory"
+      class="subcategory"
+      hidden="true"
+      data-category="paneZenPrivacyDiagnostics">
+<html:h1 data-l10n-id="pane-zen-privacy-diagnostics-title"/>
+</hbox>
+
+<groupbox id="zenPrivacyDiagnosticsGroup"
+          data-category="paneZenPrivacyDiagnostics"
+          hidden="true"
+          class="highlighting-group">
+      <label><html:h2 data-l10n-id="zen-privacy-diagnostics-header"/></label>
+      <description class="description-deemphasized"
+                   data-l10n-id="zen-privacy-diagnostics-description" />
+      <description class="description-deemphasized"
+                   data-l10n-id="zen-privacy-diagnostics-read-only" />
+      <vbox id="zenPrivacyDiagnosticsSummary"></vbox>
+      <vbox id="zenPrivacyDiagnosticsList"></vbox>
+      <hbox class="indent">
+            <button id="zenPrivacyDiagnosticsExport"
+                    data-l10n-id="zen-privacy-diagnostics-export-copy" />
+      </hbox>
+      <description id="zenPrivacyDiagnosticsExportSuccess"
+                   class="description-deemphasized"
+                   data-l10n-id="zen-privacy-diagnostics-export-success"
+                   hidden="true" />
+      <description id="zenPrivacyDiagnosticsExportFailure"
+                   class="description-deemphasized"
+                   data-l10n-id="zen-privacy-diagnostics-export-failure"
+                   hidden="true" />
+</groupbox>
+</html:template>

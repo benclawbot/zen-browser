@@ -15,6 +15,309 @@ const { nsKeyShortcutModifiers } = ChromeUtils.importESModule(
   }
 );
 
+const { buildPrivacyDiagnostics } = ChromeUtils.importESModule(
+  "chrome://browser/content/zen-components/ZenPrivacyDiagnostics.mjs",
+  {
+    global: "current",
+  }
+);
+
+const { buildExtensionCompatibilityReport } = ChromeUtils.importESModule(
+  "chrome://browser/content/zen-components/ZenExtensionCompatibilityDiagnostics.mjs",
+  {
+    global: "current",
+  }
+);
+
+const {
+  buildExtensionCompatibilitySettingsModel,
+  createExtensionCompatibilityExportAction,
+  getExtensionCompatibilitySummary,
+} = ChromeUtils.importESModule(
+  "chrome://browser/content/zen-components/ZenExtensionCompatibilitySettingsModel.mjs",
+  {
+    global: "current",
+  }
+);
+
+const {
+  PRIVACY_DIAGNOSTIC_PREFS,
+  buildPrivacyDiagnosticsSettingsModel,
+  createPrivacyDiagnosticsExportAction,
+  getPrivacyDiagnosticsSummary,
+} = ChromeUtils.importESModule(
+  "chrome://browser/content/zen-components/ZenPrivacyDiagnosticsSettingsModel.mjs",
+  {
+    global: "current",
+  }
+);
+
+const { buildThemeSettingsPreferencesModel } = ChromeUtils.importESModule(
+  "chrome://browser/content/zen-components/ZenThemeSettingsPreferencesModel.mjs",
+  {
+    global: "current",
+  }
+);
+
+var gZenExtensionCompatibilitySettings = {
+  init() {
+    const list = document.getElementById("zenExtensionCompatibilityList");
+    const summary = document.getElementById("zenExtensionCompatibilitySummary");
+    const exportButton = document.getElementById("zenExtensionCompatibilityExport");
+
+    if (!list || !summary || !exportButton) {
+      return;
+    }
+
+    const report = this._buildCompatibilityReport();
+    const model = buildExtensionCompatibilitySettingsModel(report);
+    const action = createExtensionCompatibilityExportAction(report);
+
+    this._renderSummary(summary, getExtensionCompatibilitySummary(model));
+    this._renderSections(list, model);
+
+    const onExport = event => {
+      event.preventDefault();
+      this._copyExport(action);
+    };
+
+    exportButton.addEventListener("click", onExport);
+    window.addEventListener("unload", () => {
+      exportButton.removeEventListener("click", onExport);
+    });
+  },
+
+  _buildCompatibilityReport() {
+    const nativeMessaging = {
+      status: "unknown",
+      selected: null,
+      candidates: [],
+      manifest: null,
+    };
+    const permissionPrompt = {
+      visible: false,
+      primaryActionVisible: false,
+      secondaryActionVisible: false,
+      origin: "",
+      permissions: [],
+    };
+
+    return buildExtensionCompatibilityReport({
+      nativeMessaging,
+      permissionPrompt,
+      passkeyFlow: {
+        extensionInstalled: false,
+        webauthnAvailable: typeof window.PublicKeyCredential === "function",
+        nativeMessagingStatus: nativeMessaging,
+        permissionPrompt,
+        observedSteps: [],
+      },
+    });
+  },
+
+  _renderSummary(summaryContainer, summary) {
+    summaryContainer.textContent = "";
+
+    const row = document.createElement("description");
+    row.className = "description-deemphasized";
+    row.setAttribute("data-status", summary.status);
+    row.textContent = `${summary.okCount} ok, ${summary.warningCount} warnings, ${
+      summary.missingCount
+    } missing, ${summary.blockedCount} blocked`;
+    summaryContainer.appendChild(row);
+  },
+
+  _renderSections(list, model) {
+    list.textContent = "";
+
+    for (const section of model.sections) {
+      list.appendChild(this._createSection(section));
+    }
+  },
+
+  _createSection(section) {
+    const container = document.createElement("vbox");
+    container.className = "zenExtensionCompatibilitySection";
+    container.setAttribute("data-status", section.status);
+
+    const title = document.createElement("label");
+    title.setAttribute("data-l10n-id", section.l10nId);
+    title.setAttribute("value", section.id);
+    container.appendChild(title);
+
+    const description = document.createElement("description");
+    description.className = "description-deemphasized";
+    description.setAttribute("data-l10n-id", section.descriptionL10nId);
+    container.appendChild(description);
+
+    for (const row of section.rows) {
+      container.appendChild(this._createRow(row));
+    }
+
+    return container;
+  },
+
+  _createRow(row) {
+    const description = document.createElement("description");
+    description.className = "description-deemphasized";
+    description.setAttribute("data-status", row.status);
+    description.textContent = `${row.label ?? row.id}: ${String(row.value)}`;
+    return description;
+  },
+
+  async _copyExport(action) {
+    const success = document.getElementById("zenExtensionCompatibilityExportSuccess");
+    const failure = document.getElementById("zenExtensionCompatibilityExportFailure");
+
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(action.payload, null, 2));
+      if (success) {
+        success.hidden = false;
+      }
+      if (failure) {
+        failure.hidden = true;
+      }
+    } catch {
+      if (success) {
+        success.hidden = true;
+      }
+      if (failure) {
+        failure.hidden = false;
+      }
+    }
+  },
+};
+
+var gZenPrivacyDiagnosticsSettings = {
+  init() {
+    const list = document.getElementById("zenPrivacyDiagnosticsList");
+    const summary = document.getElementById("zenPrivacyDiagnosticsSummary");
+    const exportButton = document.getElementById("zenPrivacyDiagnosticsExport");
+
+    if (!list || !summary || !exportButton) {
+      return;
+    }
+
+    const diagnostics = this._buildDiagnostics();
+    const model = buildPrivacyDiagnosticsSettingsModel(diagnostics);
+    const action = createPrivacyDiagnosticsExportAction(diagnostics);
+
+    this._renderSummary(summary, getPrivacyDiagnosticsSummary(model));
+    this._renderSections(list, model);
+
+    const onExport = event => {
+      event.preventDefault();
+      this._copyExport(action);
+    };
+
+    exportButton.addEventListener("click", onExport);
+    window.addEventListener("unload", () => {
+      exportButton.removeEventListener("click", onExport);
+    });
+  },
+
+  _buildDiagnostics() {
+    const prefs = Object.fromEntries(
+      PRIVACY_DIAGNOSTIC_PREFS.map(prefName => [
+        prefName,
+        this._readPrefValue(prefName),
+      ])
+    );
+    const lockedPrefs = PRIVACY_DIAGNOSTIC_PREFS.filter(prefName =>
+      Services.prefs.prefIsLocked(prefName)
+    );
+
+    return buildPrivacyDiagnostics({
+      prefs,
+      lockedPrefs,
+      certificateAuthAvailable: true,
+    });
+  },
+
+  _readPrefValue(prefName) {
+    switch (Services.prefs.getPrefType(prefName)) {
+      case Services.prefs.PREF_BOOL:
+        return Services.prefs.getBoolPref(prefName);
+      case Services.prefs.PREF_INT:
+        return Services.prefs.getIntPref(prefName);
+      case Services.prefs.PREF_STRING:
+        return Services.prefs.getStringPref(prefName);
+      default:
+        return null;
+    }
+  },
+
+  _renderSummary(summaryContainer, summary) {
+    summaryContainer.textContent = "";
+
+    const row = document.createElement("description");
+    row.className = "description-deemphasized";
+    row.setAttribute("data-status", summary.status);
+    row.textContent = `${summary.okCount} ok, ${summary.warningCount} warnings, ${summary.unknownCount} unknown`;
+    summaryContainer.appendChild(row);
+  },
+
+  _renderSections(list, model) {
+    list.textContent = "";
+
+    for (const section of model.sections) {
+      list.appendChild(this._createSection(section));
+    }
+  },
+
+  _createSection(section) {
+    const container = document.createElement("vbox");
+    container.className = "zenPrivacyDiagnosticsSection";
+    container.setAttribute("data-status", section.status);
+
+    const title = document.createElement("label");
+    title.setAttribute("data-l10n-id", section.l10nId);
+    title.setAttribute("value", section.id);
+    container.appendChild(title);
+
+    const description = document.createElement("description");
+    description.className = "description-deemphasized";
+    description.setAttribute("data-l10n-id", section.descriptionL10nId);
+    container.appendChild(description);
+
+    for (const row of section.rows) {
+      container.appendChild(this._createRow(row));
+    }
+
+    return container;
+  },
+
+  _createRow(row) {
+    const description = document.createElement("description");
+    description.className = "description-deemphasized";
+    description.setAttribute("data-status", row.status);
+    description.textContent = `${row.name ?? row.value}: ${String(row.value)}`;
+    return description;
+  },
+
+  async _copyExport(action) {
+    const success = document.getElementById("zenPrivacyDiagnosticsExportSuccess");
+    const failure = document.getElementById("zenPrivacyDiagnosticsExportFailure");
+
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(action.payload, null, 2));
+      if (success) {
+        success.hidden = false;
+      }
+      if (failure) {
+        failure.hidden = true;
+      }
+    } catch {
+      if (success) {
+        success.hidden = true;
+      }
+      if (failure) {
+        failure.hidden = false;
+      }
+    }
+  },
+};
+
 var gZenMarketplaceManager = {
   async init() {
     const checkForUpdates = document.getElementById("zenThemeMarketplaceCheckForUpdates");
@@ -651,6 +954,7 @@ var gZenLooksAndFeel = {
       return;
     }
     this.__hasInitialized = true;
+    this.themeSettingsPreferences = this._buildThemeSettingsPreferencesModel();
     gZenMarketplaceManager.init();
     for (const pref of [kZenExtendedSidebar, kZenSingleToolbar]) {
       Services.prefs.addObserver(pref, this);
@@ -665,6 +969,10 @@ var gZenLooksAndFeel = {
 
   observe() {
     this.applySidebarLayout();
+  },
+
+  _buildThemeSettingsPreferencesModel() {
+    return buildThemeSettingsPreferencesModel();
   },
 
   applySidebarLayout() {

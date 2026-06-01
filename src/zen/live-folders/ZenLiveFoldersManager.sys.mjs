@@ -2,6 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import {
+  buildLiveFoldersPersistedState,
+  DEFAULT_LIVE_FOLDER_FETCH_INTERVAL,
+  normalizeLiveFolderState,
+  normalizePersistedLiveFolderEntry,
+} from "resource:///modules/zen/ZenLiveFoldersPersistence.mjs";
+
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   JSONFile: "resource://gre/modules/JSONFile.sys.mjs",
@@ -17,7 +24,7 @@ ChromeUtils.defineLazyGetter(
   () => new Localization(["browser/zen-live-folders.ftl"])
 );
 
-const DEFAULT_FETCH_INTERVAL = 30 * 60 * 1000;
+const DEFAULT_FETCH_INTERVAL = DEFAULT_LIVE_FOLDER_FETCH_INTERVAL;
 const providers = [
   {
     path: "resource:///modules/zen/RssLiveFolder.sys.mjs",
@@ -26,6 +33,10 @@ const providers = [
   {
     path: "resource:///modules/zen/GithubLiveFolder.sys.mjs",
     module: "nsGithubLiveFolderProvider",
+  },
+  {
+    path: "resource:///modules/zen/RestLiveFolder.sys.mjs",
+    module: "nsRestLiveFolderProvider",
   },
 ];
 
@@ -213,6 +224,18 @@ class nsZenLiveFoldersManager {
 
     switch (provider) {
       case "rss": {
+        url = await ProviderClass.promptForFeedUrl(this.window);
+        if (!url) {
+          return -1;
+        }
+
+        const metadata = await ProviderClass.getMetadata(url, this.window);
+        label = metadata.label;
+        icon = metadata.icon;
+
+        break;
+      }
+      case "rest": {
         url = await ProviderClass.promptForFeedUrl(this.window);
         if (!url) {
           return -1;
@@ -503,11 +526,7 @@ class nsZenLiveFoldersManager {
   // Helpers
   // -------
   #applyDefaultStateValues(state) {
-    state.interval ||= DEFAULT_FETCH_INTERVAL;
-    state.lastFetched ||= 0;
-    state.options ||= {};
-
-    return state;
+    return normalizeLiveFolderState(state);
   }
 
   #applyLiveFolderError(liveFolder, errorId = null) {
@@ -579,42 +598,15 @@ class nsZenLiveFoldersManager {
       return;
     }
 
-    let data = [];
-    for (let [id, liveFolder] of this.liveFolders) {
-      const prefix = `${id}:`;
-      const dismissedItems = Array.from(this.dismissedItems).filter(itemId =>
-        itemId.startsWith(prefix)
-      );
+    const data = buildLiveFoldersPersistedState({
+      liveFolders: this.liveFolders,
+      dismissedItems: this.dismissedItems,
+      getFolderForLiveFolder: liveFolder => this.getFolderForLiveFolder(liveFolder),
+    });
 
-      const folder = this.getFolderForLiveFolder(liveFolder);
-      if (!folder) {
-        // Assume browser is quitting.
-        return;
-      }
-
-      const tabsState = [];
-      for (const tab of folder.tabs) {
-        const itemId = tab.getAttribute("zen-live-folder-item-id");
-        if (!itemId) {
-          continue;
-        }
-
-        tabsState.push({
-          itemId,
-          label: tab.getAttribute("zen-show-sublabel"),
-        });
-      }
-
-      // For UI manager to restore tabs state
-      liveFolder.tabsState = tabsState;
-
-      data.push({
-        id,
-        type: liveFolder.constructor.type,
-        data: liveFolder.serialize(),
-        dismissedItems,
-        tabsState,
-      });
+    if (!data) {
+      // Assume browser is quitting; avoid replacing the last good restore file.
+      return;
     }
 
     this.#writeStateToDisk(data, soon);
@@ -629,30 +621,24 @@ class nsZenLiveFoldersManager {
     await this.window.gZenWorkspaces.promiseInitialized;
     const folders = this.window.gZenWorkspaces.allTabGroups;
     for (let entry of data) {
-      let ProviderClass = this.registry.get(entry.type);
-      if (!ProviderClass) {
+      const restored = normalizePersistedLiveFolderEntry(entry, {
+        providers: this.registry,
+        folders,
+      });
+      if (!restored) {
         continue;
       }
 
-      const folder = folders.find(x => x.id === entry.id);
-      if (!folder) {
-        // No point restore if the live folder can't find its folder
-        continue;
-      }
-
-      entry.data.state = this.#applyDefaultStateValues(entry.data.state);
-      let liveFolder = new ProviderClass({
-        id: entry.id,
-        state: entry.data.state,
+      let liveFolder = new restored.ProviderClass({
+        id: restored.id,
+        state: restored.state,
         manager: this,
       });
 
-      this.liveFolders.set(entry.id, liveFolder);
-      liveFolder.tabsState = entry.tabsState || [];
-      liveFolder.state.lastErrorId = entry.data.state.lastErrorId;
-      if (entry.dismissedItems && Array.isArray(entry.dismissedItems)) {
-        entry.dismissedItems.forEach(id => this.dismissedItems.add(id));
-      }
+      this.liveFolders.set(restored.id, liveFolder);
+      liveFolder.tabsState = restored.tabsState;
+      liveFolder.state.lastErrorId = restored.state.lastErrorId;
+      restored.dismissedItems.forEach(id => this.dismissedItems.add(id));
 
       liveFolder.start();
     }

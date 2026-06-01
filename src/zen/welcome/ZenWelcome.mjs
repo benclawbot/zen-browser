@@ -2,6 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import { buildInitialOnboardingState } from "chrome://browser/content/zen-components/ZenOnboardingState.mjs";
+import { buildOnboardingWelcomeRenderModel } from "chrome://browser/content/zen-components/ZenOnboardingRenderModel.mjs";
+
 {
   let _tabsToPinEssentials = [];
   let lazy = {};
@@ -56,6 +59,10 @@
     const fragment = window.MozXULElement.parseXULToFragment(XUL);
     document.getElementById("browser").appendChild(fragment);
     window.MozXULElement.insertFTLIfNeeded("browser/zen-welcome.ftl");
+  }
+
+  function getOnboardingWelcomeRenderModel() {
+    return buildOnboardingWelcomeRenderModel(buildInitialOnboardingState());
   }
 
   var _iconToData = {};
@@ -363,6 +370,7 @@
   }
 
   function getWelcomePages() {
+    const onboardingRenderModel = getOnboardingWelcomeRenderModel();
     return [
       {
         text: [
@@ -720,7 +728,10 @@
         fadeIn() {},
         fadeOut() {},
       },
-    ];
+    ].map((page, index) => ({
+      ...page,
+      onboardingScreenId: onboardingRenderModel.screens[index]?.id ?? null,
+    }));
   }
 
   async function animateInitialStage() {

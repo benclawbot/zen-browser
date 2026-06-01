@@ -32,6 +32,22 @@ Zen is a firefox-based browser with the aim of pushing your productivity to a ne
   </a>
 </div>
 
+### Fork Status
+
+This repository is a downstream fork of [`zen-browser/desktop`](https://github.com/zen-browser/desktop). It tracks Zen's `dev` branch and is intended for fork-specific automation, documentation, and experimental changes before anything is proposed upstream.
+
+### Upstream Sync Policy
+
+Sync from upstream `dev` before starting feature work. Keep fork-only changes small, documented, and easy to rebase so upstream Firefox and Zen updates can be imported without unnecessary conflicts.
+
+### Branch Policy
+
+Use `dev` as the integration branch. Use short-lived feature branches, including `codex/*` branches for agent-authored changes, and keep each branch focused on one testable change.
+
+### Issue Routing
+
+Report general Zen Browser product bugs and feature requests upstream at [`zen-browser/desktop`](https://github.com/zen-browser/desktop/issues). Use this fork's issue tracker only for fork-specific build, automation, documentation, or experiment issues.
+
 ### Firefox Versions
 
 - [`Release`](https://zen-browser.app/download) - Is currently built using Firefox version `151.0.2`! 🚀
@@ -39,7 +55,7 @@ Zen is a firefox-based browser with the aim of pushing your productivity to a ne
 
 ### Contributing
 
-If you'd like to report a bug, please do so on our [GitHub Issues page](https://github.com/zen-browser/desktop/issues/) and for feature requests, you can use [GitHub Discussions](https://github.com/zen-browser/desktop/discussions).
+If you'd like to report a product bug, please do so on the upstream [GitHub Issues page](https://github.com/zen-browser/desktop/issues/) and use [GitHub Discussions](https://github.com/zen-browser/desktop/discussions) for feature requests. Fork-specific build, automation, documentation, or experiment issues can be filed in this repository.
 
 Zen is an open-source project, and we welcome contributions from the community! Please take a look at the [contribution guidelines](./docs/contribute.md) before getting started!
 

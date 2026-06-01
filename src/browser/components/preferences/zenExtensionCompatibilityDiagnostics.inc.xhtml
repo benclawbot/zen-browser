@@ -1,0 +1,37 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+<html:template id="template-paneZenExtensionCompatibility">
+<hbox id="ZenExtensionCompatibilityCategory"
+      class="subcategory"
+      hidden="true"
+      data-category="paneZenExtensionCompatibility">
+<html:h1 data-l10n-id="pane-zen-extension-compatibility-title"/>
+</hbox>
+
+<groupbox id="zenExtensionCompatibilityGroup"
+          data-category="paneZenExtensionCompatibility"
+          hidden="true"
+          class="highlighting-group">
+      <label><html:h2 data-l10n-id="zen-compatibility-diagnostics-header"/></label>
+      <description class="description-deemphasized"
+                   data-l10n-id="zen-compatibility-diagnostics-description" />
+      <description class="description-deemphasized"
+                   data-l10n-id="zen-compatibility-diagnostics-read-only" />
+      <vbox id="zenExtensionCompatibilitySummary"></vbox>
+      <vbox id="zenExtensionCompatibilityList"></vbox>
+      <hbox class="indent">
+            <button id="zenExtensionCompatibilityExport"
+                    data-l10n-id="zen-compatibility-diagnostics-export-copy" />
+      </hbox>
+      <description id="zenExtensionCompatibilityExportSuccess"
+                   class="description-deemphasized"
+                   data-l10n-id="zen-compatibility-diagnostics-export-success"
+                   hidden="true" />
+      <description id="zenExtensionCompatibilityExportFailure"
+                   class="description-deemphasized"
+                   data-l10n-id="zen-compatibility-diagnostics-export-failure"
+                   hidden="true" />
+</groupbox>
+</html:template>

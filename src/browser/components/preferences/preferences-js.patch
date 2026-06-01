@@ -10,13 +10,15 @@ index 9d13733318e7a147adee1e44f96570c94f4948df..fb625d8da021dc0cebd7a14ca47446a0
        ],
        resizeCallback: async ({ title, frame }) => {
          // Search within main document and highlight matched keyword.
-@@ -398,6 +399,10 @@ function init_all() {
+@@ -398,6 +399,12 @@ function init_all() {
    register_module("paneSearch", gSearchPane);
    register_module("panePrivacy", gPrivacyPane);
    register_module("paneContainers", gContainersPane);
 +  register_module("paneZenLooks", gZenLooksAndFeel);
 +  register_module("paneZenTabManagement", gZenWorkspacesSettings);
 +  register_module("paneZenCKS", gZenCKSSettings);
++  register_module("paneZenPrivacyDiagnostics", gZenPrivacyDiagnosticsSettings);
++  register_module("paneZenExtensionCompatibility", gZenExtensionCompatibilitySettings);
 +  register_module("paneZenMarketplace", gZenMarketplaceManager);
  
    if (ExperimentAPI.labsEnabled) {

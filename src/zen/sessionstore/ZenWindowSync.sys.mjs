@@ -13,6 +13,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
   TabStateFlusher: "resource:///modules/sessionstore/TabStateFlusher.sys.mjs",
   // eslint-disable-next-line mozilla/valid-lazy
   ZenSessionStore: "resource:///modules/zen/ZenSessionManager.sys.mjs",
+  ZenWorkspaceSyncIdentity:
+    "resource:///modules/zen/ZenWorkspaceSyncIdentity.sys.mjs",
   TabStateCache: "resource:///modules/sessionstore/TabStateCache.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
@@ -518,6 +520,12 @@ class nsZenWindowSync {
       return;
     }
     const { gBrowser, gZenFolders } = aWindow;
+    if (gBrowser.isTab(aOriginalItem) && gBrowser.isTab(aTargetItem)) {
+      lazy.ZenWorkspaceSyncIdentity.mirrorWorkspaceSyncIdentity(
+        aOriginalItem,
+        aTargetItem
+      );
+    }
     if (flags & SYNC_FLAG_ICON) {
       aTargetItem.zenStaticIcon = aOriginalItem.zenStaticIcon;
       if (gBrowser.isTab(aOriginalItem)) {

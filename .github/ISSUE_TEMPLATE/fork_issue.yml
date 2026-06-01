@@ -1,0 +1,46 @@
+name: Fork-specific issue
+description: Report a build, automation, documentation, or experiment issue caused by this fork
+labels:
+  - fork
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template only for issues that are specific to this fork.
+        General Zen Browser product bugs should be reported upstream at https://github.com/zen-browser/desktop/issues.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This issue is caused by this fork's build, automation, documentation, or experiments.
+          required: true
+        - label: I have checked that this is not a general Zen Browser product bug.
+          required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the fork-specific problem.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the commands, workflow, or page that triggered the problem.
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: Branch or commit
+      description: Name the branch or commit where you saw the issue.
+      placeholder: dev, codex/example, or abc1234
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Add relevant logs, command output, or screenshots.

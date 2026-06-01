@@ -4,7 +4,10 @@
 
 EXTRA_JS_MODULES.zen += [
     "providers/GithubLiveFolder.sys.mjs",
+    "providers/RestLiveFolder.sys.mjs",
+    "providers/RestLiveFolderSchema.mjs",
     "providers/RssLiveFolder.sys.mjs",
     "ZenLiveFolder.sys.mjs",
+    "ZenLiveFoldersPersistence.mjs",
     "ZenLiveFoldersManager.sys.mjs",
 ]

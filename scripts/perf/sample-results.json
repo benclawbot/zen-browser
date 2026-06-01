@@ -1,0 +1,30 @@
+{
+  "runId": "sample-local",
+  "platform": "windows",
+  "commit": "abcdef0",
+  "metrics": [
+    {
+      "name": "startup.cold_ms",
+      "value": 1725,
+      "baseline": 1700,
+      "unit": "ms"
+    },
+    {
+      "name": "memory.idle_private_mb",
+      "value": 820,
+      "baseline": 760,
+      "unit": "MB"
+    },
+    {
+      "name": "tabs.switch_ms",
+      "value": 64,
+      "baseline": 50,
+      "unit": "ms"
+    },
+    {
+      "name": "workspaces.switch_ms",
+      "value": 82,
+      "unit": "ms"
+    }
+  ]
+}

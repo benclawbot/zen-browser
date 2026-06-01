@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import { nsZenMultiWindowFeature } from "chrome://browser/content/zen-components/ZenCommonUtils.mjs";
+import { findShortcutConflicts } from "chrome://browser/content/zen-components/ZenKeyboardShortcutConflicts.mjs";
 
 const KEYCODE_MAP = {
   F1: "VK_F1",
@@ -42,10 +43,6 @@ const KEYCODE_MAP = {
   NUM_LOCK: "VK_NUMLOCK",
   SCROLL_LOCK: "VK_SCROLL",
 };
-
-const REVERSE_KEYCODE_MAP = Object.fromEntries(
-  Object.entries(KEYCODE_MAP).map(([k, v]) => [v, k])
-);
 
 const defaultKeyboardGroups = {
   windowAndTabManagement: [
@@ -1522,27 +1519,27 @@ window.gZenKeyboardShortcutsManager = {
   },
 
   checkForConflicts(shortcut, modifiers, id) {
-    const realShortcut = shortcut.toLowerCase();
-    for (let targetShortcut of this._currentShortcutList) {
-      if (targetShortcut.getID() == id) {
-        continue;
+    const keycode = KEYCODE_MAP[shortcut.toUpperCase()] ?? "";
+    const key = keycode ? "" : shortcut;
+    const conflicts = findShortcutConflicts(
+      this._currentShortcutList,
+      {
+        id,
+        key,
+        keycode,
+        modifiers,
+        context: "browser",
+      },
+      {
+        ignoreId: id,
+        keycodeMap: KEYCODE_MAP,
       }
-
-      const keyNameOrCode = targetShortcut.getKeyNameOrCode();
-      const key = REVERSE_KEYCODE_MAP[keyNameOrCode] ?? keyNameOrCode;
-      if (
-        targetShortcut.getModifiers().equals(modifiers) &&
-        key?.toLowerCase() == realShortcut
-      ) {
-        return {
-          hasConflicts: true,
-          conflictShortcut: targetShortcut,
-        };
-      }
-    }
+    );
 
     return {
-      hasConflicts: false,
+      hasConflicts: conflicts.length > 0,
+      conflictShortcut: conflicts[0]?.shortcut,
+      conflicts,
     };
   },
 

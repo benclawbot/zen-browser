@@ -56,7 +56,9 @@ interface LiveFolderProvider {
 
 - **Description**: Updates live folder contents from a REST API endpoint.
 - **Configuration**:
-  - `schema`: JSON schema to validate API responses.
+  - `url`: HTTP(S) endpoint that returns JSON.
+  - `mapping`: path mapping used for remote APIs.
+  - `maxItems`: maximum number of normalized items to keep. Defaults to `100`.
 
 #### Possible future implementations
 
@@ -83,6 +85,7 @@ Each REST Live Folder must provide a **schema-compliant response** that Zen can 
 - CORS headers are ignored (Zen fetches internally).
 - Max response size: **1 MB** (to prevent abuse).
 - Items exceeding `liveFolder.maxItems` (default 100) will be trimmed.
+- Item URLs must use `http://` or `https://`. Other schemes are ignored.
 
 ---
 
@@ -102,6 +105,40 @@ Remote APIs can return any JSON, but the Live Folder must provide a mapping conf
   }
 }
 ```
+
+The normalized Live Folder item shape is:
+
+```json
+{
+  "id": "stable-id-or-url",
+  "title": "Visible title",
+  "url": "https://example.com/item",
+  "subtitle": "Optional secondary label",
+  "icon": "Optional https icon URL"
+}
+```
+
+If `id` is missing, Zen falls back to the item URL.
+
+## Local REST Schema
+
+Local endpoints at `http://localhost` or `http://127.0.0.1` must use the strict Zen item schema:
+
+```json
+{
+  "items": [
+    {
+      "id": "task-1",
+      "title": "Local task",
+      "url": "http://localhost:8787/tasks/1",
+      "subtitle": "Optional",
+      "icon": "https://example.com/icon.svg"
+    }
+  ]
+}
+```
+
+Mapping configuration is ignored for local endpoints so local tools cannot silently reinterpret arbitrary payloads.
 
 ### Installation of REST API Live Folder
 

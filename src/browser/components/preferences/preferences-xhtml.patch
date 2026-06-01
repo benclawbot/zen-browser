@@ -11,7 +11,7 @@ index 3c4b3225c672bcb172e7f946bc5f98d424e21e84..d10824470c564b6631333f197de897c2
    <link rel="localization" href="branding/brand.ftl"/>
    <link rel="localization" href="browser/browser.ftl"/>
      <!-- Used by fontbuilder.js -->
-@@ -126,6 +128,26 @@
+@@ -126,6 +128,36 @@
          iconsrc="chrome://browser/skin/preferences/category-general.svg"
          data-l10n-id="pane-general-title">
        </html:moz-page-nav-button>
@@ -30,6 +30,16 @@ index 3c4b3225c672bcb172e7f946bc5f98d424e21e84..d10824470c564b6631333f197de897c2
 +        iconsrc="chrome://browser/skin/quickactions.svg"
 +        data-l10n-id="pane-zen-CKS-title">
 +      </html:moz-page-nav-button>
++      <html:moz-page-nav-button id="category-zen-privacy-diagnostics"
++        view="paneZenPrivacyDiagnostics"
++        iconsrc="chrome://browser/skin/preferences/category-privacy-security.svg"
++        data-l10n-id="pane-zen-privacy-diagnostics-title">
++      </html:moz-page-nav-button>
++      <html:moz-page-nav-button id="category-zen-extension-compatibility"
++        view="paneZenExtensionCompatibility"
++        iconsrc="chrome://mozapps/skin/extensions/category-extensions.svg"
++        data-l10n-id="pane-zen-extension-compatibility-title">
++      </html:moz-page-nav-button>
 +      <html:moz-page-nav-button id="category-zen-marketplace"
 +        view="paneZenMarketplace"
 +        iconsrc="chrome://mozapps/skin/extensions/category-themes.svg"
@@ -38,13 +48,15 @@ index 3c4b3225c672bcb172e7f946bc5f98d424e21e84..d10824470c564b6631333f197de897c2
        <html:moz-page-nav-button id="category-home"
          view="paneHome"
          iconsrc="chrome://browser/skin/home.svg"
-@@ -218,6 +240,10 @@
+@@ -218,6 +250,12 @@
  #include sync.inc.xhtml
  #include experimental.inc.xhtml
  #include moreFromMozilla.inc.xhtml
 +#include zenLooksAndFeel.inc.xhtml
 +#include zenKeyboardShortcuts.inc.xhtml
 +#include zenTabsManagement.inc.xhtml
++#include zenPrivacyDiagnostics.inc.xhtml
++#include zenExtensionCompatibilityDiagnostics.inc.xhtml
 +#include zenMarketplace.inc.xhtml
          </vbox>
        </vbox>

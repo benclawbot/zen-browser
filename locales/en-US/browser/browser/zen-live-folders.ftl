@@ -62,7 +62,11 @@ zen-live-folder-rss-option-item-limit =
 zen-live-folder-rss-option-feed-url =
     .label = Feed URL
 
+zen-live-folder-rest-option-endpoint-url =
+    .label = Endpoint URL
+
 zen-live-folder-rss-prompt-feed-url = Please enter the feed URL
+zen-live-folder-rest-prompt-endpoint-url = Please enter the REST endpoint URL
 
 zen-live-folder-rss-option-item-limit-num =
     .label = { $limit } items
@@ -81,6 +85,8 @@ zen-live-folder-github-no-filter =
 
 zen-live-folder-rss-invalid-url-title = Failed to create the Live Folder
 zen-live-folder-rss-invalid-url-description = The feed URL is invalid. Check the address and try again
+zen-live-folder-rest-invalid-url-title = Failed to create the Live Folder
+zen-live-folder-rest-invalid-url-description = The REST endpoint URL is invalid. Check the address and try again
 
 zen-live-folder-github-option-repo-filter =
     .label = Repositories

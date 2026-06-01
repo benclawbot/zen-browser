@@ -5,8 +5,20 @@
 import os
 import sys
 import json
+import shutil
+import subprocess
 from pathlib import Path
-from json_with_comments import JSONWithCommentsDecoder
+
+try:
+  from json_with_comments import JSONWithCommentsDecoder
+except ModuleNotFoundError:
+  class JSONWithCommentsDecoder(json.JSONDecoder):
+    def decode(self, source):
+      uncommented = "\n".join(
+          line for line in source.splitlines()
+          if not line.lstrip().startswith("//")
+      )
+      return super().decode(uncommented)
 
 IGNORE_PREFS_FILE_IN = os.path.join(
     'src', 'zen', 'tests', 'ignorePrefs.json'
@@ -16,6 +28,26 @@ IGNORE_PREFS_FILE_OUT = os.path.join(
 )
 
 MOCHITEST_NAME = "mochitests"
+
+
+def mach_python_executable(platform=sys.platform):
+  if not platform.startswith("win"):
+    return None
+  for candidate in ("python3.11.exe", "python3.11", "python"):
+    executable = shutil.which(candidate)
+    if executable:
+      return executable
+  return sys.executable
+
+
+def mach_command(other_args, test_paths, platform=sys.platform):
+  if platform.startswith("win"):
+    return [mach_python_executable(platform), "mach", "test"] + other_args + test_paths
+  return ['./mach', 'test'] + other_args + test_paths
+
+
+def run_mach_command(command):
+  return subprocess.run(command).returncode
 
 
 def copy_ignore_prefs():
@@ -56,9 +88,8 @@ def main():
   os.chdir(engine_dir)
 
   def run_mach_with_paths(test_paths):
-    command = ['./mach', 'test'] + other_args + test_paths
-    # Replace the current process with the mach command
-    os.execvp(command[0], command)
+    command = mach_command(other_args, test_paths)
+    sys.exit(run_mach_command(command))
 
   if path in ("", "all"):
     test_dirs = [p for p in Path("zen/tests").iterdir() if p.is_dir() and p.name != MOCHITEST_NAME]

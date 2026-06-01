@@ -6,6 +6,11 @@
 
 const lazy = {};
 
+ChromeUtils.defineESModuleGetters(lazy, {
+  ZenCompactInteractionPolicy:
+    "chrome://browser/content/zen-components/ZenCompactInteractionPolicy.mjs",
+});
+
 XPCOMUtils.defineLazyPreferenceGetter(
   lazy,
   "COMPACT_MODE_FLASH_DURATION",
@@ -924,21 +929,20 @@ window.gZenCompactModeManager = {
     element = document.documentElement,
     maxDistance = 10
   ) {
-    const targetBox = element.getBoundingClientRect();
-    posX = Math.max(targetBox.left, Math.min(posX, targetBox.right));
-    posY = Math.max(targetBox.top, Math.min(posY, targetBox.bottom));
-    return ["top", "bottom", "left", "right"].find((edge, i) => {
-      const distance = Math.abs((i < 2 ? posY : posX) - targetBox[edge]);
-      return distance <= maxDistance;
+    return lazy.ZenCompactInteractionPolicy.crossedViewportEdge(posX, posY, {
+      element,
+      maxDistance,
     });
   },
 
   _positionInBounds(axis = "x", element, x, y, error = 0) {
-    const bBox = element.getBoundingClientRect();
-    if (axis === "y") {
-      return bBox.top - error < y && y < bBox.bottom + error;
-    }
-    return bBox.left - error < x && x < bBox.right + error;
+    return lazy.ZenCompactInteractionPolicy.positionInAxisBounds(
+      axis,
+      element,
+      x,
+      y,
+      error
+    );
   },
 
   _clearAllHoverStates() {

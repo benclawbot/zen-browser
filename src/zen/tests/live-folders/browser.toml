@@ -9,4 +9,6 @@ prefs = ["zen.live-folders.github.skip-new-pr-ui-check=true"]
 
 ["browser_live_folder.js"]
 
+["browser_rest_live_folder.js"]
+
 ["browser_rss_live_folder.js"]
