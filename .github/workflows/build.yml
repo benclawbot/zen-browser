@@ -271,7 +271,7 @@ jobs:
             -C engine .
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           retention-days: 5
           name: zen.source.tar.zst
@@ -425,14 +425,14 @@ jobs:
           unset ARCH
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           retention-days: 5
           name: zen-${{ matrix.arch }}.AppImage
           path: ./dist/zen-${{ matrix.arch }}.AppImage
 
       - name: Upload artifact (ZSync)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           retention-days: 5
           name: zen-${{ matrix.arch }}.AppImage.zsync
@@ -737,7 +737,7 @@ jobs:
           rm -rf zen.linux-aarch64.tar.xz
 
       - name: Upload Flatpak manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           retention-days: 5
           name: app.zen_browser.zen.yml
