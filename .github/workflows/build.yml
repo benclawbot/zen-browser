@@ -177,7 +177,7 @@ jobs:
           echo "buildtime=$(date +"%H:%M:%S")" >> $GITHUB_OUTPUT
 
       - name: Commit
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         if: ${{ inputs.update_version }}
         with:
           commit_message: 🔖 Update version to ${{ steps.data.outputs.version }}
@@ -544,7 +544,7 @@ jobs:
           cp -a ../macos_update_manifest/.  updates/
 
       - name: Commit
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: 🚀 Update update manifests
           commit_user_name: Zen Browser Robot
@@ -642,7 +642,7 @@ jobs:
             --version ${{ needs.build-data.outputs.version }}
 
       - name: Commit
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: 🚀 Update releases for Flatpak
           commit_user_name: Zen Browser Robot
@@ -665,7 +665,7 @@ jobs:
           echo -n ${{ needs.build-data.outputs.version }} > ./flatpak/version
 
       - name: Commit
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "[release]: Update Flatpak manifest"
           commit_user_name: Zen Browser Robot
