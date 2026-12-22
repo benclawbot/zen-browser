@@ -219,7 +219,7 @@ jobs:
           name: zen-macos-host-mar
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           retention-days: 5
           name: zen.macos-universal.dmg
@@ -250,14 +250,14 @@ jobs:
           mv ./dist/output.mar ./macos.mar
 
       - name: Upload build artifact (.mar)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           retention-days: 5
           name: macos.mar
           path: ./macos.mar
 
       - name: Upload build artifact (update manifests)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           retention-days: 5
           name: macos_update_manifest

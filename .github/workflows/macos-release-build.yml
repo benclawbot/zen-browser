@@ -201,14 +201,14 @@ jobs:
           mv ./engine/obj-${{ matrix.arch }}-apple-darwin/dist/bin/platform.ini ./platform.ini
 
       - name: Upload dist dmg
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           retention-days: 1
           name: zen-${{ matrix.arch }}-apple-darwin-dist.dmg
           path: ./zen-${{ matrix.arch }}-apple-darwin-dist.dmg
 
       - name: Upload host mar
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: matrix.arch == 'aarch64'
         with:
           retention-days: 1
@@ -216,7 +216,7 @@ jobs:
           path: ./zen-macos-host-mar
 
       - name: Upload platform.ini
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: matrix.arch == 'x86_64'
         with:
           retention-days: 1
